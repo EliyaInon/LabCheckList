@@ -1,0 +1,114 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>צ'ק-ליסט דוח מסכם – מעבדה בהנדסת חשמל</title>
+<style>
+:root{--bg:#f6f2ea;--card:#fff;--tx:#2b2f36;--mu:#7a7468;--bd:#e7e0d3;--ac:#4f7c82;--acl:#e3eeee;--ok:#5a9a7a;--tg:#f0e7d4;--tgt:#7a5d1e;--sh:0 1px 3px rgba(60,50,30,.08),0 4px 14px rgba(60,50,30,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1d;--card:#25272a;--tx:#e9e6df;--mu:#a29c8f;--bd:#37393d;--ac:#7fb3b8;--acl:#2c3a3c;--ok:#7cc3a0;--tg:#3a3426;--tgt:#e2c98a;--sh:none}}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--tx);font-family:Heebo,"Segoe UI",Arial,sans-serif;line-height:1.6}
+main{max-width:820px;margin:0 auto;padding:18px 14px 40px}
+h1{font-size:1.3rem;margin:6px 0 14px;font-weight:600}
+.tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
+.tab{flex:1;min-width:86px;padding:9px;border:1px solid var(--bd);background:var(--card);color:var(--mu);border-radius:12px;font:inherit;cursor:pointer;box-shadow:var(--sh)}
+.tab small{display:block;font-size:.7rem;opacity:.85}
+.tab.on{background:var(--ac);color:#fff;border-color:var(--ac)}
+.bar{background:var(--card);border-radius:14px;padding:12px 14px;margin:14px 0 10px;box-shadow:var(--sh);position:sticky;top:env(safe-area-inset-top,0px);z-index:5}
+.row{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:.92rem;flex-wrap:wrap}
+.btns{display:flex;gap:6px}
+.btn{border:1px solid var(--bd);background:transparent;color:var(--mu);border-radius:9px;padding:4px 10px;font:inherit;font-size:.82rem;cursor:pointer}
+.btn.arm{background:#c9605a;color:#fff;border-color:#c9605a}
+.track{height:8px;background:var(--bd);border-radius:6px;margin-top:9px;overflow:hidden}
+.fill{height:100%;width:0;background:var(--ok);transition:width .25s}
+.note{background:var(--tg);color:var(--tgt);border-radius:12px;padding:10px 14px;font-size:.85rem;margin-bottom:12px}
+details{background:var(--card);border-radius:14px;margin-bottom:10px;box-shadow:var(--sh)}
+summary{cursor:pointer;padding:12px 16px;font-weight:600;display:flex;justify-content:space-between;gap:8px;list-style:none}
+summary::-webkit-details-marker{display:none}
+summary span{color:var(--mu);font-weight:400;font-size:.82rem}
+ul{list-style:none;margin:0;padding:0 8px 10px}
+li label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:9px;cursor:pointer;font-size:.93rem}
+li label:hover{background:var(--acl)}
+li input{margin-top:5px;width:17px;height:17px;accent-color:var(--ok);flex:none}
+li.done span{color:var(--mu);text-decoration:line-through}
+li.h{font-size:.8rem;color:var(--ac);font-weight:600;padding:8px 12px 2px}
+.t{display:inline-block;background:var(--tg);color:var(--tgt);border-radius:7px;padding:0 6px;font-size:.78rem;margin:0 1px;white-space:nowrap}
+</style>
+</head>
+<body>
+<main>
+<h1>צ'ק-ליסט לדוח מסכם – מעבדה בהנדסת חשמל</h1>
+<div class="tabs" id="tabs"></div>
+<div class="bar"><div class="row"><b id="pct"></b><div class="btns"><button class="btn" id="tog">פתח הכל</button><button class="btn" id="rst">איפוס ניסוי</button></div></div><div class="track"><div class="fill" id="fill"></div></div></div>
+<div class="note">כותרת ומספר טבלה מעל הטבלה (למשל: טבלה 1 - ...) | כותרת ומספר איור מתחת לאיור (למשל: איור 1 - ...) | יחידות מידה בכל טבלה ונוסחה | הפניה לכל טבלה ואיור בטקסט.</div>
+<div id="out"></div>
+</main>
+<script>
+const EQ=["מחולל אותות – RIGOL DG1022A","אוסילוסקופ – KEYSIGHT MSO-X 2002A"];
+const ER="ε = |מדוד − תיאורטי| / |תיאורטי| · 100 [%]";
+const GAP="הסבר לפערים: טולרנס רכיבים, התנגדות פנימית של מכשירי המדידה, רעשים, מגבלות רוחב פס/דגימה";
+const AP="פלטים גולמיים, צילומי מסך נוספים וחישובים מפורטים (אם יש)";
+const X=(n,c)=>({n,c});
+const D={
+6:X("מתח חילופין",[
+["1. רקע תיאורטי ודוח מכין",["מטרה (סעיף 1): מדידת Vpp, Vp, Vavg, Vrms והזזת פאזה של צורות גל","נוסחאות: f = 1/T [Hz]; Vpp = Vmax − Vmin [V]; Vavg = (1/T)∫v dt [V]; Vrms = √((1/T)∫v² dt) [V]; V_True-RMS = √(Vavg² + V_rms_ac²) [V]","הסבר: DC-COUPLING מול AC-COUPLING במדידת RMS","שאלות הכנה 2.1 (ציור 57–61: רכבת פולסים הפוכים, רכבת פולסים, סינוס עם אופסט, ריבועי, משולש): חישוב T, f, Vpp, Vmax, Vmin, אמפליטודה (ציור 59), Vavg, Vrms לכל צורה","טבלה 10 – תוצאות החישוב (שורה לכל אחד מציור 57–61: f [Hz], T [s], Vpp [V], Vavg [V], Vrms [V])","ציור 57–61 משוחזרים בדוח עם כותרת ומספר"]],
+["2. ציוד נדרש",[...EQ,"רב מודד DMM (לציין דגם)","כבל BNC-BNC וכבל BNC-Banana"]],
+["3. תיאור מהלך הניסוי",["4.1 כיוון המחולל לכל צורת גל ציור 57–61 (הגדרות: צורה, תדר, אמפליטודה, אופסט, Duty)","סכמת חיבור: מחולל ← סקופ (BNC) ומחולל ← DMM (Banana)","הגדרות סקופ: 3–5 מחזורים על המסך, כלי measure: Vmean, f, T, Vpp, V_True-RMS (DC-COUPLING), V_RMS (AC-COUPLING)","טבלה 11 – תוצאות הסקופ (ציור 57–61: f [Hz], T [s], Vpp, Vavg, V_RMS, V_True-RMS [V]) + צילום מסך סקופ לכל צורה","4.2 DMM: VDC (Vavg), freq (config → period) ל-f ו-T, VAC (V_rms_ac)","טבלה 12 – תוצאות ה-DMM (ציור 57–61) כולל עמודת V_True-RMS לחישוב","חזרה על סעיף 4.1 לציור 58–61"]],
+["4. סימולציה",["בחוברת ניסוי 6 אין דרישת סימולציה – לציין זאת במפורש בדוח","השוואת תיאוריה (טבלה 10) מול סקופ (טבלה 11) מול DMM (טבלה 12) בטבלה מסכמת"]],
+["5. סיכום ומסקנות",["עדכון טבלה 11 וטבלה 12; חישוב V_TRUE-RMS בטבלה 12 לפי √(Vavg² + V_rms_ac²)","שגיאה יחסית "+ER+" לכל פרמטר ולכל צורת גל (ציור 57–61), סקופ ו-DMM – טבלת שגיאות","איזו שיטת מדידה הייתה המדויקת ביותר? איזו הנוחה ביותר?","ניתוח: התאמה לתיאוריה; V_RMS מול V_True-RMS באות עם אופסט (ציור 59)",GAP,"##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",[AP]]]),
+7:X("מדידת הפרש מופע",[
+["1. רקע תיאורטי ודוח מכין",["מטרה: שיטות מדידה להזזת מופע של גל הרמוני באוסילוסקופ","נוסחה (4): Δt = φ/ω [s]; φ = 2π·Δt/T [rad]; φ = 360°·Δt/T [deg]; ω = 2πf [rad/s]","נוסחה (5): sin φ = A/B או C/D [-]; נוסחה (6): Amx/Amy = E/D [-]; הגדרת A, B, C, D, E על האליפסה","הסבר: מקדים/מפגר, מצב XY ומרכוז האות","הכנה 2.1 (ציור 62): T ו-f של V1 ו-V2, יחס אמפליטודות, Δt, φ במעלות וברדיאנים","הכנה 2.2 (ציור 63, ליסג'יו): יחס אמפליטודות ו-φ","ציור 71 (מישור זמן), ציור 72 (XY), ציור 73 (עקומות ליסג'יו) – הסבר ושימוש","חישוב תיאורטי: Δt, A/B, C/D לכל θ = 15°, 30°, 45°, 90°, 105° (עבור טבלה 13 וטבלה 14)","חישוב תיאורטי מעגל RC (ציור 64) ב-1.6kHz ומעגל RL (ציור 65) ב-7kHz וב-70kHz: V_R, זרם, φ, מקדים/מפגר"]],
+["2. ציוד נדרש",[...EQ,"כבל BNC-BNC, מטריצה","קבל 10nF, סליל 22mH, נגד 1kΩ"]],
+["3. תיאור מהלך הניסוי",["4.1 מחולל: ערוץ 1 סינוס 1kHz, 3Vpp, θ = 0°; ערוץ 2 סינוס 1kHz, 1Vpp, θ = 15°","סכמת חיבור מחולל ← סקופ (שני ערוצים) + הגדרות סקופ","4.2–4.3 מדידת Δt (שיטה א') לכל θ = 15°, 30°, 45°, 90°, 105° → טבלה 13 (Δt [s], φ [deg]/[rad]) + צילומי מסך","4.4 מצב XY (Display → Format → XY): טבלה 14 – A, B, C, D, θ = sin⁻¹(A/B), sin⁻¹(C/D) לכל θ + צילומי ליסג'יו","4.5 מעגל RC (ציור 64) על מטריצה, 5Vpp: V_R, זרם, φ בשתי השיטות, מקדים/מפגר, ב-1.6kHz + צילומי מסך","4.6 מעגל RL (ציור 65) על מטריצה, 5Vpp: הנ״ל ב-7kHz וב-70kHz + צילומי מסך","טבלאות מדידה ל-RC ול-RL (לא ממוספרות בחוברת – להקצות מספר)"]],
+["4. סימולציה",["4.7 מעגל RC ב-PSpice (ציור 66); צעד אנליזה: לפחות 200 צעדים במחזור, צעד מקסימלי ≤ T/400 (ציור 67–68)","ציר Y נוסף לזרם ולמתח (ציור 69); ליסג'יו עם X = זרם הנגד (ציור 70)","4.8 מענה על שאלות סעיף 4.6 לפי סימולציה של מעגל RL (ציור 65)","השוואה: תיאוריה מול מדידה מול סימולציה"]],
+["5. סיכום ומסקנות",["עדכון טבלה 13 וטבלה 14 וכל התוצאות","איזו שיטת מדידה הייתה המדויקת ביותר? הסבר","שגיאה יחסית "+ER+": שתי השיטות מול θ שהוגדר, ופאזת RC/RL מול תיאוריה וסימולציה – טבלת שגיאות",GAP+"; רגישות sin⁻¹ סביב 90°","##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",[AP]]]),
+8:X("תלות של פאזורים בתדר",[
+["1. רקע תיאורטי ודוח מכין",["מטרה: מדידה וסימולציה של תגובת מעגל לאות סינוסי בתדרים שונים","נוסחאות: Zc = 1/(jωC) [Ω]; מעגל 74: Vout = Vin/(1+jωRC); מעגל 75: Vout = Vin·jωRC/(1+jωRC); |Vout| [V], ∠Vout [deg]; fc = 1/(2πRC) [Hz]","הכנה 2.1 (ציור 74, מעגל RC מס' 1, R = 1kΩ, C = 1µF, Vin = sin(ωt)): נוסחה כללית ל-Vout","טבלה 15 – חישוב אנליטי ל-f = 1, 10, 100, 160, 200, 2k, 20k [Hz]: Zc [Ω], |Vout| [V], ∠Vout [deg]","דיאגרמות |Vout| ו-∠Vout כתלות בתדר (ציר לוגריתמי) + כל המתחים והזרמים ב-f = 159Hz","הכנה 2.2 (ציור 75, מעגל RC מס' 2): חזרה על כל 2.1 + טבלה נוספת בפורמט טבלה 15"]],
+["2. ציוד נדרש",[...EQ,"מטריצה, קבל 1µF, נגד 1kΩ"]],
+["3. תיאור מהלך הניסוי",["סכמות חיבור על המטריצה: ציור 74 וציור 75 + הגדרות מחולל וסקופ (אמפליטודה, תדר, מדידת פאזה)","4.1 מעגל 74: מדידת |Vout| ו-∠Vout בתדרים 1, 10, 100, 160, 200, 2k, 20k [Hz] → טבלה 16","דיאגרמות לפי טבלה 16: |Vout| ופאזה כתלות בתדר (ציר לוגריתמי) + צילומי מסך סקופ","4.2 מעגל 75: אותה מדידה, טבלה נוספת, דיאגרמות וצילומי מסך"]],
+["4. סימולציה",["4.3 מעגל 74 ב-PSpice (כמו בניסוי 7): תדר כפרמטר גלובלי PARAM, אותם 7 תדרים, לפחות 10 מחזורים (שים לב: ציור 76 מסמן T×3 בשדה Run to time – לציין בדוח)","ציור 76–77: Output File Options → Perform Fourier Analysis: תדר מרכזי = תדר ההרצה (לעדכן בכל הרצה), הרמוניות > 1, משתנה מוצא v(out)","ציור 78: FOURIER COMPONENTS – רכיב פורייה ופאזה של ההרמוניה הראשונה לכל תדר → טבלת סימולציה","4.4 חזרה עבור מעגל 75 (טבלה נוספת)","5.1 אנליזת AC Sweep: מקור VAC 1V, לוגריתמי, decade (ציור 79); |v(out)| ו-P(v(out)) (ציור 80); צירים לוגריתמיים (ציור 81)"]],
+["5. סיכום ומסקנות",["עדכון כל הטבלאות ויצירת גרפים לפי כל הטבלאות (חישוב, מדידה, סימולציה, שני המעגלים)","השוואת ניסוי, סימולציה וחישוב תיאורטי","שגיאה יחסית "+ER+" ל-|Vout| ול-∠Vout בכל תדר, לשני המעגלים – טבלת שגיאות",GAP+"; מסנן נמוכים מול גבוהים; התנהגות סביב fc","##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",["קובצי פורייה (FOURIER COMPONENTS) מהסימולציות",AP]]]),
+9:X("פונקציית תמסורת",[
+["1. רקע תיאורטי ודוח מכין",["מטרה: מדידת פונקציות תמסורת בסריקת תדר, בניית דיאגרמות בודה והשוואה לבודה אסימפטוטית","נוסחאות: H(jω) = Vout/Vin ו-H(s); G = 20·log|H| [dB]; ∠H [deg]; fc [Hz] (תדר ברך, 3dB−); שיפוע [dB/decade]","נוסחה (7): f0 = 10^( log(fstart) + (t0/sweep time)·log(fstop/fstart) ) [Hz]","הכנה 2.1 (ציור 82, RC, C = 10nF, R = 10kΩ): H(jω), H(s), תדר ברך, בודה אסימפטוטי על התבנית הלוגריתמית (ציור 83)","הכנה 2.2: חזרה עבור מעגלי בדיקה 2–4: ציור 84 (CR, R = 10kΩ, C = 10nF), ציור 85 (RL, L = 22mH, R = 1kΩ), ציור 86 (RL הפוך, L = 22mH, R = 1kΩ)","יחס Vout/Vin בתדר נמוך (f → 0) ובתדר גבוה (f → ∞) לכל 4 המעגלים"]],
+["2. ציוד נדרש",[...EQ,"מטריצה, קבל 10nF, סליל 22mH","נגדים 1kΩ ו-10kΩ"]],
+["3. תיאור מהלך הניסוי",["4.1 הרכבת המעגל הראשון על המטריצה (סכמה) + מחולל: סינוס 1V (2Vpp), offset = 0","הגדרות Sweep (ציור 87–88): זמן 10ms, log/linear, התחלה 100Hz, סיום 100kHz; טריגר int, יציאה ON, Sync ON","4.2 חיבורים: מחולל ← CH1 ← כניסת המעגל; מוצא ← CH2; Trig out TTL ← External trig בכבל BNC-BNC; טריגר סקופ EXT","4.3 סריקה אחת במסך (1ms לריבוע); יחס Vout/Vin בתדר נמוך וגבוה; תדר ברך בסמנים (cursor); t0 וחישוב f0 לפי נוסחה (7) (ציור 89) + צילום מסך","4.4 / 4.5 / 4.6 חזרה על 4.3 עבור ציור 84, ציור 85, ציור 86 – טבלה מסכמת: t0 [ms], f0 [Hz], יחס בתדר נמוך וגבוה","שאלה: האם יש קורלציה בין החישוב התיאורטי לחישוב המעשי?"]],
+["4. סימולציה",["שרטוט כל 4 המעגלים ב-PSpice, מקור VAC, הגדרות ברירת מחדל","ציור 90: AC Sweep לוגריתמי, decade, טווח תדרים מתאים","Plot → Add Plot to window; גרף עליון DB(v(out)), תחתון P(v(out)); צילום מסך לכל מעגל","שאלה 5.1: מדוע אין צורך ב-DB(v(out)/v(in)) וב-P(v(out)/v(in))?","קריאת תדר ברך (3dB−) מהסימולציה"]],
+["5. סיכום ומסקנות",["הוספת נקודות הניסוי לדיאגרמות הבודה משאלות ההכנה","השוואת תוצאות הסימולציה לדיאגרמות מההכנה","שגיאה יחסית "+ER+" בתדר הברך: סקופ, נוסחה (7) וסימולציה מול תיאוריה, לכל מעגל – טבלת שגיאות",GAP+"; דיוק קריאת cursor","##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",["סרגל לוגריתמי לקריאת תדרים על מסך הסקופ (נספח 7 בחוברת)",AP]]]),
+10:X("מגבר שרת",[
+["1. רקע תיאורטי ודוח מכין",["מטרה: הכרת מגבר שרת ובדיקת מהפך, לא מהפך וחוצץ (buffer)","נוסחאות: מהפך G = −R2/R1; לא מהפך G = 1 + R2/R1; חוצץ G = 1 [V/V]; תחום לינארי ורוויה (מתחי ספק ±12V)","שאלות הכנה: מתחי הזנה לתחום לינארי, אפס וירטואלי, הגבר/התנגדות כניסה/התנגדות יציאה של מגבר אידיאלי","הכנה 2.1 (ציור 94, מהפך, R1 = 1kΩ, R2 = 10kΩ): התנגדות כניסה, G, Vout עבור Vin = 0.5V, 1V, 3V (רוויה), ואות סינוסי 5V∠0°","הכנה 2.2 (ציור 95, לא מהפך): אותן שאלות, אות סינוסי 1.5V∠0°","הכנה 2.3 (ציור 96, חוצץ): אותן שאלות","טבלת חישובים תיאורטיים מסכמת לשלושת המעגלים"]],
+["2. ציוד נדרש",[...EQ,"מטריצה, מגבר שרת 741","נגדים 1kΩ ו-10kΩ; כבל בנה-בנה (4), כבל בנה-BNC (3)"]],
+["3. תיאור מהלך הניסוי",["סכמות על המטריצה לציור 94, ציור 95, ציור 96 כולל חיבור ספק ±12V","אות DC מהמחולל (ציור 97: Arb → Load → BuiltIn → Others → DC), כוונון offset","4.1 מדידת vin, v−, vout ב-DMM ובסקופ למתחי כניסה: −2V, −1.5V, −1V, −100mV, −10mV, 0V, 10mV, 100mV, 1V, 1.5V, 2V","טבלת תוצאות (להקצות מספר) + גרף Vout כתלות ב-Vin לכל מעגל","שאלה: האם כלל האפס הוירטואלי מתקיים לכל מתחי הכניסה?","סינוס 100mVp-p ב-1kHz: יחס Vout/Vin, שינוי פאזה והסבר + צילומי מסך סקופ","4.2 חזרה על 4.1 עבור ציור 95 וציור 96"]],
+["4. סימולציה",["סעיף 5: DC-SWEEP בשלושת המעגלים (גרף Vout כתלות ב-Vin, צילומי מסך)","מגבר אידיאלי OPAMP מספריית ANALOG (ציור 98); ציור 99: GAIN = 1E6, VPOS = +12V, VNEG = −12V; Display → Name and value","Transient: סינוס 1kHz, 100mV – חישוב הגבר [V/V] ופאזה [deg] לשלושת המעגלים + צילומי מסך","טבלת סימולציה מסכמת והשוואה לתיאוריה ולמדידה"]],
+["5. סיכום ומסקנות",["השוואת תוצאות תיאורטיות, מעשיות וסימולציה והסבר ההבדלים","שגיאה יחסית "+ER+" ב-Vout (ללא רוויה) ובהגבר ובפאזה, לכל מעגל – טבלת שגיאות","ניתוח: תחום לינארי מול רוויה; תקפות האפס הוירטואלי","הסבר לפערים: 741 אמיתי מול אידיאלי (הגבר סופי, offset, זרמי ביאס, רוחב פס, slew rate), טולרנס נגדים והתנגדות פנימית של DMM/סקופ","שימושים ודוגמאות: מהפך, לא מהפך וחוצץ","##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",[AP]]])
+};
+const $=s=>document.querySelector(s);
+let cur=6,armed=false;
+const key=n=>"labchk2:"+n;
+const load=n=>{try{return JSON.parse(localStorage.getItem(key(n))||"{}")}catch(e){return{}}};
+const save=(n,s)=>{try{localStorage.setItem(key(n),JSON.stringify(s))}catch(e){}};
+const chip=t=>t.replace(/(?:ציור(?:ים)?|טבלה|טבלאות) \d+(?:[–-]\d+)?/g,m=>`<b class="t">${m}</b>`);
+function render(){
+ $("#tabs").innerHTML=Object.keys(D).map(n=>`<button class="tab ${n==cur?"on":""}" data-n="${n}">ניסוי ${n}<small>${D[n].n}</small></button>`).join("");
+ const s=load(cur);let h="";
+ D[cur].c.forEach((c,ci)=>{h+=`<details ${ci==0?"open":""}><summary>${c[0]}<span id="c${ci}"></span></summary><ul>`+c[1].map((x,ii)=>x.startsWith("##")?`<li class="h">${x.slice(2)}</li>`:`<li class="${s[ci+"-"+ii]?"done":""}"><label><input type="checkbox" data-id="${ci}-${ii}" ${s[ci+"-"+ii]?"checked":""}><span>${chip(x)}</span></label></li>`).join("")+`</ul></details>`});
+ $("#out").innerHTML=h;armed=false;$("#rst").className="btn";$("#rst").textContent="איפוס ניסוי";$("#tog").textContent="פתח הכל";upd();
+}
+function upd(){
+ const s=load(cur);let t=0,d=0;
+ D[cur].c.forEach((c,ci)=>{let n=0,k=0;c[1].forEach((x,ii)=>{if(x.startsWith("##"))return;n++;if(s[ci+"-"+ii])k++});t+=n;d+=k;$("#c"+ci).textContent=k+"/"+n});
+ const p=Math.round(d/t*100);$("#pct").textContent=`ניסוי ${cur}: ${p}% (${d}/${t})`;$("#fill").style.width=p+"%";
+}
+document.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){cur=+b.dataset.n;render()}});
+document.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(!c)return;const s=load(cur);if(c.checked)s[c.dataset.id]=1;else delete s[c.dataset.id];save(cur,s);c.closest("li").classList.toggle("done",c.checked);upd()});
+$("#tog").onclick=()=>{const ds=[...document.querySelectorAll("details")];const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);$("#tog").textContent=open?"סגור הכל":"פתח הכל"};
+$("#rst").onclick=()=>{if(!armed){armed=true;$("#rst").className="btn arm";$("#rst").textContent="לחצו שוב לאישור";return}save(cur,{});render()};
+render();
+</script>
+</body>
+</html>
