@@ -5,10 +5,10 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>צ'ק-ליסט דוח מסכם – מעבדה בהנדסת חשמל</title>
 <style>
-:root{--bg:#f6f2ea;--card:#fff;--tx:#2b2f36;--mu:#7a7468;--bd:#e7e0d3;--ac:#4f7c82;--acl:#e3eeee;--ok:#5a9a7a;--tg:#f0e7d4;--tgt:#7a5d1e;--sh:0 1px 3px rgba(60,50,30,.08),0 4px 14px rgba(60,50,30,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
-@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1a1b1d;--card:#25272a;--tx:#e9e6df;--mu:#a29c8f;--bd:#37393d;--ac:#7fb3b8;--acl:#2c3a3c;--ok:#7cc3a0;--tg:#3a3426;--tgt:#e2c98a;--sh:none}}
+:root{--bg:#fbfaf4;--grid:#d6e5ee;--card:#fff;--tx:#2b2f36;--mu:#7a7468;--bd:#e7e0d3;--ac:#4f7c82;--acl:#e3eeee;--ok:#5a9a7a;--tg:#f0e7d4;--tgt:#7a5d1e;--sh:0 1px 3px rgba(60,50,30,.08),0 4px 14px rgba(60,50,30,.05);box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+:root[data-theme="dark"]{--bg:#1b1c20;--grid:#2a2c33;--card:#24262b;--tx:#e9e6df;--mu:#a29c8f;--bd:#383b42;--ac:#7fb3b8;--acl:#2c3a3c;--ok:#7cc3a0;--tg:#3a3426;--tgt:#e2c98a;--sh:none}
 *{box-sizing:border-box}
-body{margin:0;background:var(--bg);color:var(--tx);font-family:Heebo,"Segoe UI",Arial,sans-serif;line-height:1.6}
+body{margin:0;background-color:var(--bg);background-image:linear-gradient(var(--grid) 1px,transparent 1px),linear-gradient(90deg,var(--grid) 1px,transparent 1px);background-size:26px 26px;color:var(--tx);font-family:Heebo,"Segoe UI",Arial,sans-serif;line-height:1.6}
 main{max-width:820px;margin:0 auto;padding:18px 14px 40px}
 h1{font-size:1.3rem;margin:6px 0 14px;font-weight:600}
 .tabs{display:flex;gap:8px;overflow-x:auto;padding-bottom:4px}
@@ -31,14 +31,20 @@ ul{list-style:none;margin:0;padding:0 8px 10px}
 li label{display:flex;gap:10px;align-items:flex-start;padding:7px 8px;border-radius:9px;cursor:pointer;font-size:.93rem}
 li label:hover{background:var(--acl)}
 li input{margin-top:5px;width:17px;height:17px;accent-color:var(--ok);flex:none}
-li.done span{color:var(--mu);text-decoration:line-through}
+li.done > label span{color:var(--mu);text-decoration:line-through}
 li.h{font-size:.8rem;color:var(--ac);font-weight:600;padding:8px 12px 2px}
 .t{display:inline-block;background:var(--tg);color:var(--tgt);border-radius:7px;padding:0 6px;font-size:.78rem;margin:0 1px;white-space:nowrap}
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px}
+.tt{display:block;font-weight:600}
+.st{display:block;font-size:.8rem;color:var(--mu);font-weight:400;margin-top:1px}
+.st2{font-size:.88rem}
+ul.sub{padding:0 30px 4px 0}
+ul.sub li label{padding:4px 8px}
 </style>
 </head>
 <body>
 <main>
-<h1>צ'ק-ליסט לדוח מסכם – מעבדה בהנדסת חשמל</h1>
+<div class="top"><h1>צ'ק-ליסט לדוח מסכם – מעבדה בהנדסת חשמל</h1><button class="btn" id="thm"></button></div>
 <div class="tabs" id="tabs"></div>
 <div class="bar"><div class="row"><b id="pct"></b><div class="btns"><button class="btn" id="tog">פתח הכל</button><button class="btn" id="rst">איפוס ניסוי</button></div></div><div class="track"><div class="fill" id="fill"></div></div></div>
 <div class="note">כותרת ומספר טבלה מעל הטבלה (למשל: טבלה 1 - ...) | כותרת ומספר איור מתחת לאיור (למשל: איור 1 - ...) | יחידות מידה בכל טבלה ונוסחה | הפניה לכל טבלה ואיור בטקסט.</div>
@@ -51,6 +57,13 @@ const GAP="הסבר לפערים: טולרנס רכיבים, התנגדות פנ
 const AP="פלטים גולמיים, צילומי מסך נוספים וחישובים מפורטים (אם יש)";
 const X=(n,c)=>({n,c});
 const D={
+5:X("תהליכי מעבר, מעגל RL",[
+["1. רקע תיאורטי ודוח מכין",["מטרה: ניתוח תהליך מעבר במעגל RL באוסילוסקופ, מדידת tr ו-tf וחישוב קבוע הזמן τ, ומבוא לניתוח Transient ב-OrCAD/PSpice","נוסחאות: τ = L/R [s]; I∞ = Vin/R [A]; טעינה i(t) = I∞(1 − e^(−t/τ)), פריקה i(t) = I0·e^(−t/τ) [A]; tr, tf (10%–90%) ≈ 2.2τ [s]; זמן התייצבות ≈ 5τ [s]; T = 1/f (נוסחה 3) [s]","הכנה 1.1 (ציור 45, מעגל RL טורי, R = 1kΩ, L = 22mH): חישוב קבוע הזמן τ","הכנה 1.2–1.3: זמן עלייה/ירידה (tr, tf) וזמן התייצבות של המעגל","הכנה 1.4: קריאת מדריך PSpice בנושא ניתוח Transient","הכנה 1.5 (ציור 46, מדרגה 0V → 5V ברגע t0): זרם התחלתי I0, זרם I∞, ביטוי i(t), זמן להטענת Vout מ-0V ל-2.5V, שרטוט Vout (ציר זמן ב-µs)","הכנה 1.6: חזרה על 1.1–1.5 עבור המעגל בציור 47 (R = 1kΩ, L = 22mH)","הכנה 1.7 (ציור 48, מדרגה הפוכה 5V → 0V ב-t1, IC = 5mA): שרטוט תהליך המעבר vout(t) של הסליל","שרטוט תגובת המעגל לגל ריבועי 1kHz (ציור 49)","חישוב קבוע הזמן של מעגלי ציור 50 (מעגל א׳–ד׳) עבור R1 = R2 = R ו-L1 = L2 = L","ציור 45–50 משוחזרים בדוח עם כותרת ומספר"]],
+["2. ציוד נדרש",["בחוברת אין רשימת ציוד לניסוי 5 – להשלים לפי סעיפי המהלך (2.1–2.8)",...EQ,"מטריצה","נגד R = 1kΩ וסליל L = 22mH (ציור 45, ציור 47); רכיבי מעגלי ציור 50"]],
+["3. תיאור מהלך הניסוי",["2.1 הרכבת מעגל ציור 45 על המטריצה (סכמה על גבי מטריצה)","2.2 מחולל: גל ריבועי 1kHz, 5Vpp, 0V → 5V (ציור 51)","2.3–2.5 חיבור מחולל ← סקופ, וידוא האות, סנכרון לתמונה יציבה והזנת Vin למעגל","2.6 מדידת Vout והצגת Vin ו-Vout יחד + צילום מסך סקופ","2.7 מדידת Vpp, tr, tf ב-cursor: זום מקסימלי, cursor ← time, מקור ערוץ 2, סמן 1 ב-90% Vpp וסמן 2 ב-10% Vpp","טבלה 9 – תוצאות מדידה (עלייה/ירידה: מתח cursor 1 ו-2 [V], זמן cursor 1 ו-2 [s], Δt מדוד, Δt מחושב [s], אחוז שגיאה [%]) + צילומי cursor","השוואת תוצאות המדידה לחישוב מהדוח המכין","2.8 חזרה על המדידה עבור מעגלי ציור 50"]],
+["4. סימולציה",["3.1 Time Domain על Vout (ציור 45), טעינה: Vin_DC = 5V, IC = 0; הגדרת IC בלחיצה כפולה על הסליל (ציור 52) + Display → Name and value","ציור 53: הגדרת אנליזה, זמן הרצה בסדר גודל של 5τ; ציור 54: Last plot (אופציונלי)","פריקה: סליל טעון 10mA ו-Vin = 0V; גרף לכל מדידה ומדידת tr ו-tf","3.2 תגובה לגל ריבועי: PARAM (ספריית SPECIAL), f = 5kHz, T = {1/f} + Display → Name and value","ציור 55 – מעגל סימולציה (שים לב: R2 = 5.1kΩ, L2 = 22mH); VPULSE: V1 = 0, V2 = 5, TD = 0, TR = TF = {T/2/1000}, PW = {T·(1−1/500)/2}, PER = {T}","ציור 56: זמן אנליזה של 10 מחזורי כניסה","מדידת Vpp, tr, tf והשוואה לדוח המכין – גם עבור מעגלי ציור 50"]],
+["5. סיכום ומסקנות",["הצגת אות המוצא יחד עם הכניסה באוסילוסקופ והשוואה לחישוב המכין ולסימולציה","הסבר לכל מעגל: צורת הגל במוצא, גורמיה, וכיצד שולטים בה","אחוז שגיאה יחסית "+ER+" (טבלה 9) ב-Δt בעלייה ובירידה, לכל מעגל","טבלת שגיאות מסכמת: Vpp, tr, tf – סקופ וסימולציה מול תיאוריה",GAP+"; מקור הסמנים ודיוק קריאה","##מסקנות הנדסיות","מסקנות הנדסיות עיקריות מהניסוי"]],
+["6. נספחים",[AP]]]),
 6:X("מתח חילופין",[
 ["1. רקע תיאורטי ודוח מכין",["מטרה (סעיף 1): מדידת Vpp, Vp, Vavg, Vrms והזזת פאזה של צורות גל","נוסחאות: f = 1/T [Hz]; Vpp = Vmax − Vmin [V]; Vavg = (1/T)∫v dt [V]; Vrms = √((1/T)∫v² dt) [V]; V_True-RMS = √(Vavg² + V_rms_ac²) [V]","הסבר: DC-COUPLING מול AC-COUPLING במדידת RMS","שאלות הכנה 2.1 (ציור 57–61: רכבת פולסים הפוכים, רכבת פולסים, סינוס עם אופסט, ריבועי, משולש): חישוב T, f, Vpp, Vmax, Vmin, אמפליטודה (ציור 59), Vavg, Vrms לכל צורה","טבלה 10 – תוצאות החישוב (שורה לכל אחד מציור 57–61: f [Hz], T [s], Vpp [V], Vavg [V], Vrms [V])","ציור 57–61 משוחזרים בדוח עם כותרת ומספר"]],
 ["2. ציוד נדרש",[...EQ,"רב מודד DMM (לציין דגם)","כבל BNC-BNC וכבל BNC-Banana"]],
@@ -88,26 +101,45 @@ const D={
 ["6. נספחים",[AP]]])
 };
 const $=s=>document.querySelector(s);
-let cur=6,armed=false;
+let cur=5,armed=false;
 const key=n=>"labchk2:"+n;
 const load=n=>{try{return JSON.parse(localStorage.getItem(key(n))||"{}")}catch(e){return{}}};
 const save=(n,s)=>{try{localStorage.setItem(key(n),JSON.stringify(s))}catch(e){}};
 const chip=t=>t.replace(/(?:ציור(?:ים)?|טבלה|טבלאות) \d+(?:[–-]\d+)?/g,m=>`<b class="t">${m}</b>`);
+function split(x){const i=x.indexOf(":"),pre=x.slice(0,i);let t=x,st="";
+ if(i>0&&pre.split("(").length==pre.split(")").length){t=x.slice(0,i+1);st=x.slice(i+1).trim()}
+ const parts=[];let d=0,b="";for(const ch of st){if(ch=="(")d++;if(ch==")")d--;if(ch==";"&&d==0){parts.push(b.trim());b=""}else b+=ch}
+ if(b.trim())parts.push(b.trim());
+ return{t,st,parts:parts.length>1?parts:[]}}
+function item(x,id,s){const p=split(x);
+ const body=`<span><span class="tt">${chip(p.t)}</span>${!p.parts.length&&p.st?`<span class="st">${chip(p.st)}</span>`:""}</span>`;
+ if(!p.parts.length)return `<li class="${s[id]?"done":""}"><label><input type="checkbox" data-id="${id}" ${s[id]?"checked":""}>${body}</label></li>`;
+ return `<li><label><input type="checkbox" data-p="${id}">${body}</label><ul class="sub">`+p.parts.map((t,k)=>`<li class="${s[id+"-"+k]?"done":""}"><label><input type="checkbox" data-id="${id}-${k}" ${s[id+"-"+k]?"checked":""}><span class="st2">${chip(t)}</span></label></li>`).join("")+`</ul></li>`}
+function isDone(x,id,s){const p=split(x);return p.parts.length?p.parts.every((_,k)=>s[id+"-"+k]):!!s[id]}
+function sync(par){const k=[...par.closest("li").querySelectorAll("ul input")],n=k.filter(i=>i.checked).length;par.checked=n==k.length;par.indeterminate=n>0&&n<k.length;par.closest("li").classList.toggle("done",par.checked)}
+function syncAll(){document.querySelectorAll("input[data-p]").forEach(sync)}
 function render(){
  $("#tabs").innerHTML=Object.keys(D).map(n=>`<button class="tab ${n==cur?"on":""}" data-n="${n}">ניסוי ${n}<small>${D[n].n}</small></button>`).join("");
  const s=load(cur);let h="";
- D[cur].c.forEach((c,ci)=>{h+=`<details ${ci==0?"open":""}><summary>${c[0]}<span id="c${ci}"></span></summary><ul>`+c[1].map((x,ii)=>x.startsWith("##")?`<li class="h">${x.slice(2)}</li>`:`<li class="${s[ci+"-"+ii]?"done":""}"><label><input type="checkbox" data-id="${ci}-${ii}" ${s[ci+"-"+ii]?"checked":""}><span>${chip(x)}</span></label></li>`).join("")+`</ul></details>`});
- $("#out").innerHTML=h;armed=false;$("#rst").className="btn";$("#rst").textContent="איפוס ניסוי";$("#tog").textContent="פתח הכל";upd();
+ D[cur].c.forEach((c,ci)=>{h+=`<details ${ci==0?"open":""}><summary>${c[0]}<span id="c${ci}"></span></summary><ul>`+c[1].map((x,ii)=>x.startsWith("##")?`<li class="h">${x.slice(2)}</li>`:item(x,ci+"-"+ii,s)).join("")+`</ul></details>`});
+ $("#out").innerHTML=h;syncAll();armed=false;$("#rst").className="btn";$("#rst").textContent="איפוס ניסוי";$("#tog").textContent="פתח הכל";upd();
 }
 function upd(){
  const s=load(cur);let t=0,d=0;
- D[cur].c.forEach((c,ci)=>{let n=0,k=0;c[1].forEach((x,ii)=>{if(x.startsWith("##"))return;n++;if(s[ci+"-"+ii])k++});t+=n;d+=k;$("#c"+ci).textContent=k+"/"+n});
+ D[cur].c.forEach((c,ci)=>{let n=0,k=0;c[1].forEach((x,ii)=>{if(x.startsWith("##"))return;n++;if(isDone(x,ci+"-"+ii,s))k++});t+=n;d+=k;$("#c"+ci).textContent=k+"/"+n});
  const p=Math.round(d/t*100);$("#pct").textContent=`ניסוי ${cur}: ${p}% (${d}/${t})`;$("#fill").style.width=p+"%";
 }
 document.addEventListener("click",e=>{const b=e.target.closest(".tab");if(b){cur=+b.dataset.n;render()}});
-document.addEventListener("change",e=>{const c=e.target.closest("input[data-id]");if(!c)return;const s=load(cur);if(c.checked)s[c.dataset.id]=1;else delete s[c.dataset.id];save(cur,s);c.closest("li").classList.toggle("done",c.checked);upd()});
+document.addEventListener("change",e=>{const c=e.target.closest("input[data-id],input[data-p]");if(!c)return;const s=load(cur);
+ if(c.dataset.p){c.closest("li").querySelectorAll("ul input").forEach(i=>{i.checked=c.checked;i.closest("li").classList.toggle("done",c.checked);if(c.checked)s[i.dataset.id]=1;else delete s[i.dataset.id]});c.indeterminate=false;c.closest("li").classList.toggle("done",c.checked)}
+ else{if(c.checked)s[c.dataset.id]=1;else delete s[c.dataset.id];c.closest("li").classList.toggle("done",c.checked);const sub=c.closest("ul.sub");if(sub)sync(sub.closest("li").querySelector("input[data-p]"))}
+ save(cur,s);upd()});
 $("#tog").onclick=()=>{const ds=[...document.querySelectorAll("details")];const open=ds.some(d=>!d.open);ds.forEach(d=>d.open=open);$("#tog").textContent=open?"סגור הכל":"פתח הכל"};
 $("#rst").onclick=()=>{if(!armed){armed=true;$("#rst").className="btn arm";$("#rst").textContent="לחצו שוב לאישור";return}save(cur,{});render()};
+function setTheme(t){document.documentElement.dataset.theme=t;$("#thm").textContent=t=="dark"?"☀ מצב בהיר":"☾ מצב כהה";try{localStorage.setItem("labtheme",t)}catch(e){}}
+$("#thm").onclick=()=>setTheme(document.documentElement.dataset.theme=="dark"?"light":"dark");
+let th="light";try{th=localStorage.getItem("labtheme")||"light"}catch(e){}
+setTheme(th);
 render();
 </script>
 </body>
